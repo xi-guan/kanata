@@ -56,14 +56,7 @@ impl Kanata {
 
         {
             let kanata = kanata.lock();
-            if !kanata
-                .kbd_out
-                .wait_until_ready(Some(Duration::from_secs(10)))
-            {
-                log::warn!(
-                    "output backend not ready after 10s. Key output may fail until the backend recovers."
-                );
-            }
+            kanata.kbd_out.wait_until_ready(None);
         }
 
         // Clear any stale key state left on the virtual HID by a previous
