@@ -2,14 +2,15 @@
 
 ## 状态 (2026-11-28)
 
-代码已升级并编译通过，还没部署。
+已部署，改键验证正常。
 
-- kanata:1.11.0 → 1.13.0-prerelease-2。✓ 已编译,✗ 系统里还跑着 1.11.0
-- driverkit:0.3.1 → 0.4.0。✓ 已编译，它会编译进 kanata,不单独安装
-- Karabiner 驱动:6.8.0 → 8.0.0。✗ 还没装
-- kanata plist:✓ 已加 `ProcessType` = `Interactive`,✗ 还没装进系统(现在仍是 `spawn type = daemon (3)`)
+- kanata:1.11.0 → 1.13.0-prerelease-2 ✓
+- driverkit:0.3.1 → 0.4.0 ✓,编译进 kanata,不单独安装
+- Karabiner 驱动安装包:6.8.0 → 8.0.0 ✓。`systemextensionsctl` 里驱动扩展仍显示 1.8.0,这是正常的：v8.0.0 安装包带的扩展本身就是 1.8.0
+- kanata plist:`spawn type = interactive (4)` ✓
+- 补了辅助功能权限 ✓
 
-⚠ 新旧版本不能混用。升级驱动前不要跑 `release.sh`,否则 Gaming Keyboard 的改键会失效。
+⚠ 新旧版本不能混用：新 kanata 连不上旧驱动，旧 kanata 也连不上新驱动。回滚时要一起退。
 
 ## 收益
 
@@ -62,7 +63,7 @@ launchctl print system/com.kanata.daemon | grep -i "spawn type"
 
 ## 注意事项
 
-- ⚠ 新版 kanata 没有辅助功能权限就不启动(`ops.md` 原来只授权了输入监控)。root 运行的服务会不会被拦，要看第 7 步的日志。
+- ⚠ 新版 kanata 没有辅助功能权限就不启动(`1c496c0`,`ops.md` 原来只授权了输入监控)。已确认 root 运行的服务也会被拦，而且它不会自己出现在辅助功能列表里，要点 + 手动添加 `/Library/Application Support/kanata/kanata`。旧版没有这个权限也能抓键盘，这只是新版的启动检查。kanata 用到这个权限的只有这项检查和鼠标事件监听(配置里没用鼠标功能就不装),不读取其他 App 的界面。
 - TCP 默认不再推送按键事件(要开启得写 `danger-tcp-allow-keylogging yes`)。现在没用 TCP,不受影响。
 - 锁屏时自动释放键盘(`2a8d2d5`)在 root LaunchDaemon 下不生效。
 - 上游有 6 个提交会改变行为(action 排队、switch、oneshot、虚拟键、chordsv2),都碰不到现在的配置。
@@ -115,9 +116,10 @@ launchctl print system/com.kanata.daemon | grep -i "spawn type"
 
 ## 待办
 
-- [ ] 部署(见上面的「部署步骤」)
+- [x] 部署(2026-11-28 完成，补了辅助功能权限)
+- [ ] 在 CPU 很忙时打字，确认重复字母是否减少
 - [ ] 确认新版没问题后，决定要不要删掉两个 stash 和 `backup/pre-v0.4.0`
 - [x] driverkit 和 kanata 的本地提交已推到 `xi-guan/driverkit`、`xi-guan/kanata` 的 main
 - [ ] 考虑把 `f9df6c8`、`32e8121` 提 PR 给上游，合并后就不用自己维护
 - [x] `bin/`、`ops.md` 和本文档已提交到 kanata fork
-- [ ] `ops.md`:plist 样例补上 `ProcessType`,驱动下载说明改成 v8
+- [ ] `ops.md`:plist 样例补上 `ProcessType`,驱动下载说明改成 v8,权限步骤补上辅助功能
