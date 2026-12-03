@@ -15,6 +15,7 @@ git clone https://github.com/jtroo/kanata.git
 cd kanata
 cargo build --release
 sudo install -d -o root -g wheel -m 755 "/Library/Application Support/kanata"
+sudo install -d -o root -g wheel -m 755 "/Library/Logs/kanata"
 sudo install -o root -g wheel -m 755 target/release/kanata "/Library/Application Support/kanata/kanata"
 ```
 
@@ -93,9 +94,9 @@ all config files go in `~/.config/kanata/`.
     <key>ThrottleInterval</key>
     <integer>10</integer>
     <key>StandardOutPath</key>
-    <string>/tmp/kanata.out.log</string>
+    <string>/Library/Logs/kanata/kanata.out.log</string>
     <key>StandardErrorPath</key>
-    <string>/tmp/kanata.err.log</string>
+    <string>/Library/Logs/kanata/kanata.err.log</string>
 </dict>
 </plist>
 ```
@@ -142,8 +143,8 @@ sudo launchctl load /Library/LaunchDaemons/com.kanata.daemon.plist
 sudo launchctl list | grep -E "kanata|Karabiner"
 
 # check logs
-cat /tmp/kanata.out.log
-cat /tmp/kanata.err.log
+cat /Library/Logs/kanata/kanata.out.log
+cat /Library/Logs/kanata/kanata.err.log
 ```
 
 ## daily operations
@@ -179,10 +180,10 @@ run from the kanata repo root:
 
 ### mapping not working
 
-1. check stderr: `cat /tmp/kanata.err.log`
+1. check stderr: `cat /Library/Logs/kanata/kanata.err.log`
    - `IOHIDDeviceOpen error: not permitted` → Input Monitoring permission issue, re-add the binary
    - `failed to seize any registered device` → device name mismatch or another app has exclusive access
-2. check stdout: `cat /tmp/kanata.out.log`
+2. check stdout: `cat /Library/Logs/kanata/kanata.out.log`
    - confirm `keyboard grabbed, entering event processing loop` appears
 3. run with debug logging: `sudo RUST_LOG=debug "/Library/Application Support/kanata/kanata" --nodelay -c ~/.config/kanata/kanata.kbd`
 

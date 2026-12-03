@@ -51,7 +51,7 @@ systemextensionsctl list
 
 # 7. 如果日志提示缺辅助功能权限：把 /Library/Application Support/kanata/kanata
 #    加到 隐私与安全性 → 辅助功能，再运行下面的 kickstart 重启服务
-cat /tmp/kanata.err.log
+cat /Library/Logs/kanata/kanata.err.log
 sudo launchctl kickstart -k system/com.kanata.daemon
 
 # 8. spawn type 应该不再是 daemon (3),版本应该是 1.13.0-prerelease-2;再试打几个字
@@ -93,6 +93,7 @@ launchctl print system/com.kanata.daemon | grep -i "spawn type"
 ### 配置
 
 - `~/.config/kanata/com.kanata.daemon.plist` 加了 `ProcessType` = `Interactive`,`plutil -lint` 通过。
+- 日志从 `/tmp/kanata.*.log` 挪到只有 root 能写的 `/Library/Logs/kanata/`,避免别的程序在 `/tmp` 放同名符号链接，诱导 root 写系统文件。
 
 ### 安全检查
 
