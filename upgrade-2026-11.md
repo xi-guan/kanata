@@ -86,7 +86,7 @@ launchctl print system/com.kanata.daemon | grep -i "spawn type"
 ### kanata (本仓库)
 
 - 加了 `upstream` remote(`jtroo/kanata`),fast-forward 到 `f0e6680`,共 145 个提交，没有产生合并提交。
-- 本地 driverkit 的 path 从 `Cargo.toml` 挪到 `.cargo/config.toml` 的 `[patch.crates-io]`,并在 `.git/info/exclude` 里忽略 `.cargo/`。现在 `Cargo.toml` 和上游一致,`Cargo.lock` 有 2 行本地差异。
+- 本地 driverkit 的 path 从 `Cargo.toml` 挪到 `.cargo/config.toml` 的 `[patch.crates-io]`,并在 `.git/info/exclude` 里忽略 `.cargo/`。现在 `Cargo.toml` 和上游一致。`Cargo.lock` 里 karabiner-driverkit 少了 `source`、`checksum` 两行(用本地代码编译时 cargo 自动删的),已提交成 fork 自己的提交，工作区保持干净。
 - `src/kanata/macos.rs` 保留原来的本地改动，并提交成 fork 自己的提交：启动时一直等到虚拟键盘就绪(`wait_until_ready(None)`)。
 - `cargo build --release` 通过:0 个 error;6 个 warning 都是上游没用到的依赖。
 
@@ -112,7 +112,7 @@ launchctl print system/com.kanata.daemon | grep -i "spawn type"
 ## 以后同步上游
 
 - driverkit:`just pull`,或者用 `/justpull`(先做安全检查，再解冲突、编译)。
-- kanata:`/check-upstream` 拿到审查点 S → `git checkout Cargo.lock`(丢掉自动生成的 2 行差异，编译时会重新生成) → `git rebase S` → `cargo build --release`。
+- kanata:`/check-upstream` 拿到审查点 S → `git rebase S` → `cargo build --release`。只有上游改了 `Cargo.lock` 里 karabiner-driverkit 那一段才会冲突：先取上游版本 `git checkout --ours Cargo.lock`(rebase 时 ours 指上游),跑 `cargo build` 让它重新删掉这 2 行，再 `git add Cargo.lock` → `git rebase --continue`。上游升级了 driverkit 版本的话，先把 `../driverkit` 同步到同一版本，不然本地 path 不生效。
 - rebase 会改写本地提交，所以 main 推到 GitHub 后，每次同步完都要用 `git push --force-with-lease` 推送。
 
 ## 待办
